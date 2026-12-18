@@ -3,36 +3,58 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101827">
 <link rel="manifest" href="manifest.json">
 <title>Моя смена</title>
 <style>
 *{box-sizing:border-box}
+:root{
+--bg:#101827;
+--card:#1c2b43;
+--blue:#397cf5;
+--green:#69e6a3;
+--muted:#a6b6cc;
+}
 body{
 margin:0;
-background:#101827;
+background:var(--bg);
 color:#edf4ff;
 font:16px -apple-system,BlinkMacSystemFont,sans-serif;
 -webkit-tap-highlight-color:transparent;
 }
 main{
-max-width:520px;
+max-width:540px;
 margin:auto;
 padding:24px 16px 50px;
 padding-top:max(24px,env(safe-area-inset-top));
 }
 h1{font-size:34px;margin:12px 0}
-h3{margin:0 0 14px}
+h2{font-size:20px;margin:0 0 16px}
+h3{margin:0 0 12px}
+p{line-height:1.5}
+small,.muted{color:var(--muted)}
 section{
-background:#1c2b43;
+background:var(--card);
+border:1px solid #293c57;
 border-radius:22px;
 padding:18px;
 margin:14px 0;
+animation:appear .35s ease both;
 }
-small{color:#a6b6cc}
-button,input,textarea{font:inherit}
+@keyframes appear{
+from{opacity:0;transform:translateY(8px)}
+to{opacity:1;transform:translateY(0)}
+}
+@keyframes pulse{
+50%{box-shadow:0 0 20px #37e08c55}
+}
+@keyframes flash{
+50%{opacity:.6;transform:scale(1.025)}
+}
+.flash{animation:flash .3s ease}
+button,input,textarea,select{font:inherit}
 button{
 border:0;
 border-radius:12px;
@@ -40,31 +62,30 @@ padding:12px;
 background:#304764;
 color:#edf4ff;
 cursor:pointer;
+transition:transform .15s,background .2s,opacity .2s;
 }
-button:active{opacity:.75}
-input,textarea{
+button:active{transform:scale(.94);opacity:.8}
+button:disabled{opacity:.35}
+input,textarea,select{
 width:100%;
 min-width:0;
 border:1px solid #43536b;
 border-radius:12px;
 padding:12px;
-background:#101827;
+background:var(--bg);
 color:white;
+color-scheme:dark;
 }
 textarea{resize:vertical}
 .hero{
 background:linear-gradient(135deg,#173b83,#2158a8);
-color:white;
 }
-.big{
-font-size:38px;
-font-weight:750;
-margin:8px 0;
-}
+.big{font-size:36px;font-weight:750;margin:10px 0}
 .earnings{
-font-size:27px;
-font-weight:700;
-color:#91ffbf;
+font-size:32px;
+font-weight:750;
+color:var(--green);
+font-variant-numeric:tabular-nums;
 }
 .row{
 display:flex;
@@ -73,15 +94,13 @@ justify-content:space-between;
 gap:8px;
 margin:10px 0;
 }
-.row span{
-flex:1;
-min-width:0;
-overflow-wrap:anywhere;
-}
+.row>div,.row>span{min-width:0}
+.flex{flex:1}
+.wrap{flex-wrap:wrap}
 .grid{
 display:grid;
 grid-template-columns:repeat(7,minmax(0,1fr));
-gap:6px;
+gap:5px;
 text-align:center;
 }
 .grid button{
@@ -92,7 +111,6 @@ aspect-ratio:1;
 border-radius:10px;
 background:#26374f;
 color:#b9c9de;
-font-weight:500;
 border:2px solid transparent;
 }
 .grid button.work{
@@ -102,12 +120,9 @@ font-weight:650;
 }
 .grid button.sel{
 border:3px solid #80b5ff;
-box-shadow:0 0 8px #80b5ff;
+box-shadow:0 0 7px #80b5ff;
 color:white;
 font-weight:750;
-}
-.grid button.work.sel{
-background:#16854b;
 }
 .grid button:not(.work).sel{
 background:#1759d5;
@@ -126,16 +141,17 @@ background:white;
 .primary{
 background:#1759d5;
 color:white;
-width:100%;
 font-weight:600;
 }
-.err{color:#ffb4a9}
+.full{width:100%}
+.green{background:#16854b}
+.red{background:#633746;color:#ffc1cc}
 .legend{
 display:flex;
 flex-wrap:wrap;
 gap:12px;
 font-size:12px;
-color:#b9c9de;
+color:var(--muted);
 margin-top:16px;
 }
 .dot{
@@ -146,32 +162,92 @@ border-radius:3px;
 margin-right:5px;
 vertical-align:middle;
 }
-.selected-info{
-background:#101827;
-border-radius:12px;
+.inner{
+background:var(--bg);
+border-radius:14px;
 padding:14px;
-margin-top:16px;
-}
-.month-total{
 margin-top:14px;
-line-height:1.6;
 }
 .quick-row{
 padding:10px 0;
 border-bottom:1px solid #30415b;
 }
-.quick-row button{
-background:#1759d5;
-min-width:48px;
+.quick-row small{display:block;margin-top:4px}
+.quick-row button{min-width:48px}
+.timer{
+text-align:center;
+font-size:48px;
+font-weight:700;
+font-variant-numeric:tabular-nums;
+letter-spacing:1px;
+margin:16px 0;
 }
-.quick-row small{
-display:block;
-margin-top:4px;
+.running{
+border-color:#39d98a;
+animation:pulse 2s infinite;
 }
-.delete{
-background:#633746;
-color:#ffb9c5;
+.presets{
+display:grid;
+grid-template-columns:repeat(4,minmax(0,1fr));
+gap:6px;
+}
+.presets button{padding:10px 2px;font-size:13px}
+.journal-item{
+background:var(--bg);
+border-radius:15px;
+padding:14px;
+margin:10px 0;
+animation:appear .25s ease both;
+}
+.journal-title{
+font-weight:600;
+overflow-wrap:anywhere;
+}
+.time{
+color:#80b5ff;
 font-size:13px;
+font-weight:600;
+}
+.actions{
+display:flex;
+justify-content:flex-end;
+gap:6px;
+flex-wrap:wrap;
+margin-top:12px;
+}
+.actions button{
+padding:9px 12px;
+font-size:14px;
+}
+.positive{color:var(--green)}
+.err{color:#ffb4a9}
+label{
+display:block;
+color:var(--muted);
+font-size:13px;
+margin:12px 0 6px;
+}
+dialog{
+width:calc(100% - 32px);
+max-width:460px;
+max-height:85dvh;
+overflow:auto;
+border:1px solid #43536b;
+border-radius:22px;
+padding:20px;
+background:var(--card);
+color:#edf4ff;
+}
+dialog::backdrop{
+background:#000a;
+backdrop-filter:blur(4px);
+}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{
+animation:none!important;
+transition:none!important;
+}
 }
 </style>
 </head>
@@ -189,153 +265,274 @@ font-size:13px;
 </section>
 
 <section>
-<h3>📅 График работы</h3>
-
+<h2>📅 График работы</h2>
 <div class="row">
 <button onclick="move(-1)">❮</button>
 <b id="month"></b>
 <button onclick="move(1)">❯</button>
 </div>
-
 <div class="grid" id="cal"></div>
-
 <div class="legend">
 <span><i class="dot" style="background:#16854b"></i>Смена</span>
 <span><i class="dot" style="background:#26374f"></i>Выходной</span>
 <span><i class="dot" style="border:2px solid #80b5ff"></i>Выбрано</span>
 </div>
-
-<div class="selected-info">
+<div class="inner">
 <b id="selectedDate"></b>
 <p id="selectedStatus"></p>
 <button onclick="goToday()">Сегодня</button>
 </div>
-
-<div class="month-total">
-<small>СТАТИСТИКА ЗА МЕСЯЦ</small>
+<p><small>СТАТИСТИКА ЗА МЕСЯЦ</small></p>
 <div id="monthShifts"></div>
-<div id="monthly"></div>
-</div>
+<p class="positive" id="monthly"></p>
 </section>
 
 <section>
-<h3>➕ Добавить работу</h3>
+<h2>➕ Добавить работу</h2>
 <div id="quick"></div>
 
-<p><small>Ввод текстом или голосом</small></p>
+<label>Время выполнения</label>
+<input id="entryTime" type="time">
+<p><button onclick="setNow()">Текущее время</button></p>
 
+<label>Ввод текстом или голосом</label>
 <textarea id="note" rows="3"
-placeholder="Например: 2 экипажа, 3 встречи, 1 ребёнок"></textarea>
-
+placeholder="2 экипажа, 3 встречи, 1 ребёнок, 2 вспомогательные работы"></textarea>
 <p>
-<button class="primary" onclick="parse()">
+<button class="primary full" onclick="parse()">
 Распознать и добавить
 </button>
 </p>
-
 <div id="msg" class="err"></div>
 
+<label>Произвольный коэффициент</label>
 <div class="row">
-<input id="manual" type="number" min="0"
-step="0.1" placeholder="Коэффициент вручную">
+<input id="manual" type="number" min="0" step="any"
+placeholder="Коэффициент">
 <button onclick="manualAdd()">Добавить</button>
 </div>
 </section>
 
+<section id="timerCard">
+<h2>🖥️ Стойка MAAS</h2>
+<small>1 час = 1 коэффициент</small>
+
+<div class="timer" id="clock">00:00:00</div>
+<p id="timerStatus" class="muted" style="text-align:center">
+Таймер не запущен
+</p>
+<div class="row">
+<div>
+<small>Коэффициент</small>
+<h3 id="timerCoef">0</h3>
+</div>
+<div>
+<small>Заработок</small>
+<h3 class="positive" id="timerMoney">0 ₽</h3>
+</div>
+</div>
+
+<button class="green full" id="startBtn" onclick="startTimer()">
+▶ Начать работу
+</button>
+<button class="primary full" id="stopBtn" onclick="stopTimer()" hidden>
+■ Завершить и сохранить
+</button>
+<p>
+<button class="red full" id="cancelBtn" onclick="cancelTimer()" hidden>
+Сбросить таймер
+</button>
+</p>
+
+<div class="inner">
+<h3>Добавить время вручную</h3>
+<div class="presets">
+<button onclick="preset(15)">15 мин</button>
+<button onclick="preset(30)">30 мин</button>
+<button onclick="preset(60)">1 час</button>
+<button onclick="preset(120)">2 часа</button>
+</div>
+<div class="row">
+<div class="flex">
+<label>Часы</label>
+<input id="hours" type="number" min="0" max="12" value="0" oninput="previewMaas()">
+</div>
+<div class="flex">
+<label>Минуты</label>
+<input id="minutes" type="number" min="0" max="59" value="30" oninput="previewMaas()">
+</div>
+</div>
+<p class="positive" id="maasPreview"></p>
+<button class="primary full" onclick="addMaas()">
+Добавить работу на стойке
+</button>
+</div>
+</section>
+
 <section>
-<h3>📝 Журнал смены</h3>
+<h2>📝 Журнал смены</h2>
 <small id="journalDate"></small>
+<p>
+<button class="full" onclick="sortLog()">
+↕ Сортировать по времени
+</button>
+</p>
 <div id="log"></div>
 </section>
 
 <section>
-<h3>⚙️ Настройки</h3>
-<p>Стоимость одного коэффициента, ₽</p>
-
-<input id="rate" type="number"
-min="0" step="0.01" onchange="saveRate()">
-
-<p><small>График: 2/2 · 08:00–20:00</small></p>
-<p><small>Начало графика: 18.12.2026</small></p>
-
-<p><small>Данные хранятся на твоём устройстве.</small></p>
-
-<button onclick="backup()">Скачать резервную копию</button>
-
-<p>Восстановить копию</p>
-<input type="file" accept=".json" onchange="restore(this)">
+<h2>📊 Итоги за выбранный день</h2>
+<div id="breakdown"></div>
 </section>
 
+<section>
+<h2>⚙️ Настройки</h2>
+<label>Стоимость одного коэффициента, ₽</label>
+<input id="rate" type="number" min="0" step="0.01" onchange="saveRate()">
+<p><small>График 2/2 · 08:00–20:00</small></p>
+<p><small>Начало графика: 18.12.2026</small></p>
+<p><small>Записи сохраняются на устройстве.</small></p>
+<button class="full" onclick="backup()">Скачать резервную копию</button>
+<label>Восстановить резервную копию</label>
+<input type="file" accept=".json" onchange="restore(this)">
+<p><small>Моя смена · Версия 3.0</small></p>
+</section>
 </main>
 
+<dialog id="editor">
+<h2>Редактирование записи</h2>
+
+<label>Вид работы</label>
+<select id="editType" onchange="changeEditType()"></select>
+
+<label>Название</label>
+<input id="editName">
+
+<label>Время выполнения</label>
+<input id="editTime" type="time">
+
+<div id="editRegular">
+<label>Количество заданий</label>
+<input id="editN" type="number" min="1" step="1" oninput="editPreview()">
+<label>Коэффициент за одно задание</label>
+<input id="editC" type="number" min="0" step="any" oninput="editPreview()">
+</div>
+
+<div id="editMaas" hidden>
+<label>Продолжительность в минутах</label>
+<input id="editMinutes" type="number" min="1" max="720" oninput="editPreview()">
+</div>
+
+<label>Комментарий</label>
+<textarea id="editNote" rows="2"></textarea>
+<p class="positive" id="editPreview"></p>
+<p class="err" id="editError"></p>
+
+<button class="primary full" onclick="saveEdit()">
+Сохранить изменения
+</button>
+<p>
+<button class="full" onclick="$('editor').close()">
+Отмена
+</button>
+</p>
+</dialog>
+
 <script>
+const $=id=>document.getElementById(id);
+
 const types=[
-['✈️ Экипаж',2,/экипаж/],
-['👶 Дети',1.4,/дет|реб[её]н|ребят/],
-['🛬 Встреча',2.8,/встреч|встрет/],
-['🛫 Проводы',2.9,/провод|провож|провёл|провел/]
+{id:'crew',t:'✈️ Экипаж',c:2,re:/экипаж/},
+{id:'child',t:'👶 Дети',c:1.4,re:/дет|реб[её]н|ребят/},
+{id:'meet',t:'🛬 Встреча',c:2.8,re:/встреч|встрет/},
+{id:'send',t:'🛫 Проводы',c:2.9,re:/провод|провож|провёл|провел/},
+{id:'aux',t:'🛠️ Вспомогательные работы',c:.5,re:/вспомогател/},
+{id:'maas',t:'🖥️ Стойка MAAS',c:1,re:/maas|маас|стойк/}
 ];
 
-let db={};
-let rate=450;
+let db={},rate=450,timer=null;
 
 try{
 db=JSON.parse(localStorage.shiftData||'{}');
 rate=Number(localStorage.shiftRate||450);
+timer=JSON.parse(localStorage.shiftTimer||'null');
 }catch(e){}
 
-const $=x=>document.getElementById(x);
+const fmt=x=>Number(x.toFixed(3)).toLocaleString('ru-RU');
+const rub=x=>x.toLocaleString('ru-RU',{
+maximumFractionDigits:2
+})+' ₽';
 
-const fmt=x=>Number(x.toFixed(2))
-.toLocaleString('ru-RU');
+const pad=x=>String(x).padStart(2,'0');
 
-const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+const timeNow=()=>new Date().toTimeString().slice(0,5);
 
 const dateText=k=>new Date(k+'T12:00:00')
 .toLocaleDateString('ru-RU',{
-day:'numeric',
-month:'long',
-year:'numeric'
+day:'numeric',month:'long',year:'numeric'
 });
 
 let day=key(new Date());
-
-let view=new Date(
-new Date().getFullYear(),
-new Date().getMonth(),
-1
-);
+let view=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 
 const work=k=>{
-let diff=Math.round(
-(Date.parse(k)-Date.parse('2026-12-18'))/86400000
-);
+let diff=Math.round((Date.parse(k)-Date.parse('2026-12-18'))/86400000);
 return ((diff%4+4)%4)<2;
 };
 
-const sum=a=>(a||[])
-.reduce((s,x)=>s+x.n*x.c,0);
+const sum=a=>(a||[]).reduce((s,x)=>s+x.n*x.c,0);
+
+const identify=x=>x.type||
+(types.find(t=>t.re.test(x.t.toLowerCase()))||{}).id||
+'custom';
 
 function save(){
 try{
 localStorage.shiftData=JSON.stringify(db);
+localStorage.shiftRate=rate;
 }catch(e){
 alert('Не удалось сохранить данные. Сделай резервную копию.');
 }
 render();
 }
 
-function add(t,n,c){
-(db[day]??=[]).push({t,n,c});
+function saveTimer(){
+try{
+localStorage.shiftTimer=JSON.stringify(timer);
+}catch(e){
+alert('Не удалось сохранить состояние таймера.');
+}
+}
+
+function setNow(){
+$('entryTime').value=timeNow();
+}
+
+function entryTime(){
+return $('entryTime').value||timeNow();
+}
+
+function add(t,n,c,type,extra={}){
+(db[day]??=[]).push({
+t,n,c,type,time:entryTime(),...extra
+});
 save();
+animateTotal();
+}
+
+function animateTotal(){
+for(let id of ['total','money']){
+let el=$(id);
+el.classList.remove('flash');
+void el.offsetWidth;
+el.classList.add('flash');
+}
 }
 
 function move(n){
-view=new Date(
-view.getFullYear(),
-view.getMonth()+n,
-1
-);
+view=new Date(view.getFullYear(),view.getMonth()+n,1);
 render();
 }
 
@@ -353,59 +550,39 @@ render();
 }
 
 function render(){
-
 let s=sum(db[day]);
-let count=(db[day]||[]).reduce((a,x)=>a+x.n,0);
 
-$('status').textContent=
-dateText(day)+' · '+(work(day)?'08:00–20:00':'Выходной');
+$('status').textContent=dateText(day)+' · '+(work(day)?'08:00–20:00':'Выходной');
 
 $('total').textContent=fmt(s)+' коэф.';
-$('money').textContent=fmt(s*rate)+' ₽';
-$('taskCount').textContent='Количество заданий: '+count;
+$('money').textContent=rub(s*rate);
+
+$('taskCount').textContent='Записей в журнале: '+(db[day]||[]).length;
 
 $('selectedDate').textContent=dateText(day);
+$('selectedStatus').textContent=work(day)?
+'🟢 Рабочая смена · 08:00–20:00':
+'⚪ Выходной день';
 
-$('selectedStatus').textContent=work(day)
-?'🟢 Рабочая смена · 08:00–20:00'
-:'⚪ Выходной день';
+$('selectedStatus').style.color=work(day)?'#69e6a3':'#a6b6cc';
 
-$('selectedStatus').style.color=work(day)
-?'#69e6a3':'#a6b6cc';
-
-$('month').textContent=view.toLocaleDateString(
-'ru-RU',{month:'long',year:'numeric'}
-);
+$('month').textContent=view.toLocaleDateString('ru-RU',{
+month:'long',year:'numeric'
+});
 
 let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс']
 .map(x=>`<small>${x}</small>`).join('');
 
 h+='<span></span>'.repeat((view.getDay()+6)%7);
 
-let days=new Date(
-view.getFullYear(),
-view.getMonth()+1,
-0
-).getDate();
-
+let days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
 let shifts=0;
 let today=key(new Date());
 
 for(let i=1;i<=days;i++){
-
-let k=key(new Date(
-view.getFullYear(),
-view.getMonth(),
-i
-));
-
+let k=key(new Date(view.getFullYear(),view.getMonth(),i));
 if(work(k))shifts++;
-
-h+=`<button
-class="${work(k)?'work':''} ${k===day?'sel':''} ${k===today?'today':''}"
-aria-pressed="${k===day}"
-onclick="select('${k}')">${i}</button>`;
-
+h+=`<button class="${work(k)?'work':''} ${k===day?'sel':''} ${k===today?'today':''}" aria-pressed="${k===day}" onclick="select('${k}')">${i}</button>`;
 }
 
 $('cal').innerHTML=h;
@@ -414,152 +591,473 @@ let m=Object.keys(db)
 .filter(k=>k.startsWith(key(view).slice(0,7)))
 .reduce((a,k)=>a+sum(db[k]),0);
 
-$('monthShifts').textContent=
-'Смен: '+shifts+' · Часов по графику: '+shifts*12;
-
-$('monthly').textContent=
-fmt(m)+' коэф. · '+fmt(m*rate)+' ₽';
+$('monthShifts').textContent='Смен: '+shifts+' · Часов: '+shifts*12;
+$('monthly').textContent=fmt(m)+' коэф. · '+rub(m*rate);
 
 $('journalDate').textContent=dateText(day);
 
-$('log').replaceChildren();
-
-(db[day]||[]).forEach((x,i)=>{
-
-let r=document.createElement('div');
-r.className='row quick-row';
-
-let a=document.createElement('span');
-
-a.textContent=x.t+' × '+x.n+
-' = '+fmt(x.n*x.c)+' коэф.';
-
-let money=document.createElement('small');
-money.textContent=fmt(x.n*x.c*rate)+' ₽';
-
-a.append(money);
-
-let b=document.createElement('button');
-b.textContent='Удалить';
-b.className='delete';
-
-b.onclick=()=>{
-if(confirm('Удалить запись?')){
-db[day].splice(i,1);
-save();
-}
-};
-
-r.append(a,b);
-$('log').append(r);
-
-});
-
-if(!(db[day]||[]).length){
-$('log').textContent='Пока нет записей';
-}
-
 renderQuick();
-
+renderLog();
+renderBreakdown();
+previewMaas();
+updateTimer();
 }
 
 function renderQuick(){
-
 $('quick').replaceChildren();
 
-types.forEach(([t,c])=>{
-
+types.filter(t=>t.id!=='maas').forEach(t=>{
 let r=document.createElement('div');
 r.className='row quick-row';
 
 let s=document.createElement('span');
-s.textContent=t;
+s.className='flex';
+s.textContent=t.t;
 
 let sub=document.createElement('small');
-sub.textContent=fmt(c)+' коэф. · '+fmt(c*rate)+' ₽';
-
+sub.textContent=fmt(t.c)+' коэф. · '+rub(t.c*rate);
 s.append(sub);
 
 let b=document.createElement('button');
+b.className='primary';
 b.textContent='+1';
-b.onclick=()=>add(t,1,c);
+b.onclick=()=>add(t.t,1,t.c,t.id);
 
 r.append(s,b);
 $('quick').append(r);
-
 });
-
 }
 
 function parse(){
-
 $('msg').textContent='';
 
-let parts=$('note').value
-.toLowerCase()
+let parts=$('note').value.toLowerCase()
 .split(/[,;\n]+|\s+и\s+/)
 .filter(x=>x.trim());
 
 let entries=[];
 
 for(let p of parts){
+let matches=types.filter(t=>t.re.test(p));
 
-let matches=types.filter(t=>t[2].test(p));
+if(matches.length!==1){
+$('msg').textContent='Не удалось распознать: '+p;
+return;
+}
+
+let t=matches[0];
+
+if(t.id==='maas'){
+let hours=p.match(/(\d+(?:[.,]\d+)?)\s*(?:час|ч\b)/);
+let mins=p.match(/(\d+)\s*мин/);
+let duration=(hours?Number(hours[1].replace(',','.'))*60:0)
++(mins?Number(mins[1]):0);
+
+if(!duration||duration>720){
+$('msg').textContent='Укажи время MAAS, например: MAAS 30 минут';
+return;
+}
+
+entries.push({
+t:t.t,n:1,c:duration/60,
+type:'maas',minutes:duration,time:entryTime()
+});
+
+}else{
 let nums=p.match(/\d+/g);
 
-if(matches.length!==1||(nums&&nums.length>1)){
-$('msg').textContent=
-'Не удалось распознать: '+p+
-'. Раздели задания запятыми.';
+if(nums&&nums.length>1){
+$('msg').textContent='Укажи одно количество: '+p;
 return;
 }
 
 let n=nums?Number(nums[0]):1;
 
-if(!n||!Number.isSafeInteger(n)){
-$('msg').textContent='Укажи правильное количество';
+if(!Number.isSafeInteger(n)||n<=0){
+$('msg').textContent='Некорректное количество';
 return;
 }
 
 entries.push({
-t:matches[0][0],
-n,
-c:matches[0][1]
+t:t.t,n,c:t.c,type:t.id,time:entryTime()
 });
-
+}
 }
 
 if(!entries.length)return;
 
 let total=sum(entries);
 
-if(!confirm(
-'Добавить '+fmt(total)+' коэф. ('+
-fmt(total*rate)+' ₽) за '+dateText(day)+'?'
-))return;
+if(!confirm('Добавить '+fmt(total)+' коэф. ('+rub(total*rate)+') за '+dateText(day)+'?'))return;
 
 (db[day]??=[]).push(...entries);
-
 $('note').value='';
-$('msg').textContent='';
-
 save();
-
+animateTotal();
 }
 
 function manualAdd(){
-
 let n=Number($('manual').value);
 
 if(Number.isFinite(n)&&n>0){
-add('Вручную',1,n);
+add('Вручную',1,n,'custom');
 $('manual').value='';
 }
+}
 
+function preset(m){
+$('hours').value=Math.floor(m/60);
+$('minutes').value=m%60;
+previewMaas();
+}
+
+function manualDuration(){
+let h=Number($('hours').value);
+let m=Number($('minutes').value);
+
+if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||m<0||m>59)return NaN;
+
+return h*60+m;
+}
+
+function previewMaas(){
+let m=manualDuration();
+
+$('maasPreview').textContent=
+Number.isFinite(m)&&m>0&&m<=720?
+fmt(m/60)+' коэф. · '+rub(m/60*rate):
+'Укажи время от 1 минуты до 12 часов';
+}
+
+function addMaas(){
+let m=manualDuration();
+
+if(!Number.isFinite(m)||m<=0||m>720){
+alert('Укажи правильное время');
+return;
+}
+
+add('🖥️ Стойка MAAS',1,m/60,'maas',{
+minutes:m
+});
+}
+
+function startTimer(){
+if(timer)return;
+
+if(day!==key(new Date())){
+alert('Для запуска таймера выбери сегодняшний день.');
+return;
+}
+
+timer={
+start:Date.now(),
+day:day,
+time:timeNow()
+};
+
+saveTimer();
+updateTimer();
+}
+
+function elapsedSeconds(){
+return timer?Math.max(0,Math.floor((Date.now()-timer.start)/1000)):0;
+}
+
+function updateTimer(){
+let sec=elapsedSeconds();
+
+$('clock').textContent=
+pad(Math.floor(sec/3600))+':'+
+pad(Math.floor(sec/60)%60)+':'+pad(sec%60);
+
+$('timerCoef').textContent=fmt(sec/3600);
+$('timerMoney').textContent=rub(sec/3600*rate);
+
+$('startBtn').hidden=!!timer;
+$('stopBtn').hidden=!timer;
+$('cancelBtn').hidden=!timer;
+
+$('timerCard').classList.toggle('running',!!timer);
+
+$('timerStatus').textContent=timer?
+'Работа начата в '+timer.time+' · '+dateText(timer.day):
+'Таймер не запущен';
+}
+
+function stopTimer(){
+if(!timer)return;
+
+let sec=elapsedSeconds();
+
+if(sec<=0){
+alert('Таймер только запущен');
+return;
+}
+
+let m=sec/60;
+
+if(!confirm('Сохранить '+fmt(m)+' мин. · '+rub(sec/3600*rate)+'?'))return;
+
+(db[timer.day]??=[]).push({
+t:'🖥️ Стойка MAAS',
+type:'maas',
+n:1,
+c:sec/3600,
+minutes:m,
+time:timer.time,
+endTime:timeNow()
+});
+
+day=timer.day;
+let d=new Date(day+'T12:00:00');
+view=new Date(d.getFullYear(),d.getMonth(),1);
+
+timer=null;
+saveTimer();
+save();
+animateTotal();
+}
+
+function cancelTimer(){
+if(!confirm('Сбросить таймер без сохранения?'))return;
+timer=null;
+saveTimer();
+updateTimer();
+}
+
+function action(text,fn,cls='',disabled=false){
+let b=document.createElement('button');
+b.textContent=text;
+b.onclick=fn;
+b.className=cls;
+b.disabled=disabled;
+return b;
+}
+
+function renderLog(){
+let log=$('log');
+log.replaceChildren();
+
+let arr=db[day]||[];
+
+if(!arr.length){
+log.textContent='Пока нет записей';
+return;
+}
+
+arr.forEach((x,i)=>{
+let card=document.createElement('div');
+card.className='journal-item';
+
+let time=document.createElement('div');
+time.className='time';
+time.textContent=x.time?
+x.time+(x.endTime?' – '+x.endTime:''):
+'Время не указано';
+
+let title=document.createElement('p');
+title.className='journal-title';
+title.textContent=x.t+(x.n!==1?' × '+x.n:'');
+
+if(identify(x)==='maas'){
+title.textContent+=' · '+fmt(x.minutes??x.c*x.n*60)+' мин';
+}
+
+let totals=document.createElement('div');
+totals.className='row';
+
+let c=document.createElement('span');
+c.textContent=fmt(x.n*x.c)+' коэф.';
+
+let money=document.createElement('b');
+money.className='positive';
+money.textContent=rub(x.n*x.c*rate);
+
+totals.append(c,money);
+card.append(time,title,totals);
+
+if(x.note){
+let note=document.createElement('small');
+note.textContent=x.note;
+card.append(note);
+}
+
+let buttons=document.createElement('div');
+buttons.className='actions';
+
+buttons.append(
+action('↑',()=>reorder(i,-1),'',i===0),
+action('↓',()=>reorder(i,1),'',i===arr.length-1),
+action('✏️',()=>openEdit(i)),
+action('🗑',()=>removeEntry(i),'red')
+);
+
+card.append(buttons);
+log.append(card);
+});
+}
+
+function reorder(i,dir){
+let arr=db[day];
+let j=i+dir;
+
+if(j<0||j>=arr.length)return;
+
+[arr[i],arr[j]]=[arr[j],arr[i]];
+save();
+}
+
+function sortLog(){
+if(!db[day])return;
+
+db[day].sort((a,b)=>
+(a.time||'99:99').localeCompare(b.time||'99:99')
+);
+
+save();
+}
+
+function removeEntry(i){
+if(!confirm('Удалить эту запись?'))return;
+
+db[day].splice(i,1);
+save();
+}
+
+let editIndex=-1;
+let editDay='';
+
+function openEdit(i){
+let x=db[day][i];
+
+editIndex=i;
+editDay=day;
+
+$('editType').value=identify(x);
+$('editName').value=x.t;
+$('editTime').value=x.time||'';
+$('editN').value=x.n;
+$('editC').value=x.c;
+$('editMinutes').value=x.minutes??x.c*x.n*60;
+$('editNote').value=x.note||'';
+$('editError').textContent='';
+
+toggleEdit();
+editPreview();
+$('editor').showModal();
+}
+
+function toggleEdit(){
+let isMaas=$('editType').value==='maas';
+
+$('editMaas').hidden=!isMaas;
+$('editRegular').hidden=isMaas;
+}
+
+function changeEditType(){
+let t=types.find(x=>x.id===$('editType').value);
+
+if(t){
+$('editName').value=t.t;
+$('editC').value=t.c;
+}
+
+toggleEdit();
+editPreview();
+}
+
+function editValues(){
+let type=$('editType').value;
+let m=Number($('editMinutes').value);
+
+return {
+type,
+n:type==='maas'?1:Number($('editN').value),
+c:type==='maas'?m/60:Number($('editC').value),
+minutes:m
+};
+}
+
+function editPreview(){
+let v=editValues();
+let total=v.n*v.c;
+
+$('editPreview').textContent=
+Number.isFinite(total)?
+fmt(total)+' коэф. · '+rub(total*rate):'';
+}
+
+function saveEdit(){
+let v=editValues();
+let name=$('editName').value.trim();
+
+if(!name||
+!Number.isSafeInteger(v.n)||v.n<=0||
+!Number.isFinite(v.c)||v.c<=0||
+(v.type==='maas'&&v.minutes>720)){
+$('editError').textContent='Проверь введённые данные';
+return;
+}
+
+let x={
+t:name,
+type:v.type,
+n:v.n,
+c:v.c,
+time:$('editTime').value,
+note:$('editNote').value.trim()
+};
+
+if(v.type==='maas'){
+x.minutes=v.minutes;
+}
+
+db[editDay][editIndex]=x;
+
+$('editor').close();
+save();
+animateTotal();
+}
+
+function renderBreakdown(){
+let box=$('breakdown');
+box.replaceChildren();
+
+let groups={};
+
+for(let x of db[day]||[]){
+let id=identify(x);
+
+if(!groups[id]){
+groups[id]={name:x.t,total:0};
+}
+
+groups[id].total+=x.n*x.c;
+}
+
+for(let g of Object.values(groups)){
+let r=document.createElement('div');
+r.className='row quick-row';
+
+let name=document.createElement('span');
+name.className='flex';
+name.textContent=g.name;
+
+let val=document.createElement('b');
+val.className='positive';
+val.textContent=rub(g.total*rate);
+
+r.append(name,val);
+box.append(r);
+}
+
+if(!Object.keys(groups).length){
+box.textContent='Нет выполненных заданий';
+}
 }
 
 function saveRate(){
-
 let n=Number($('rate').value);
 
 if(!Number.isFinite(n)||n<0){
@@ -568,38 +1066,29 @@ return;
 }
 
 rate=n;
-localStorage.shiftRate=rate;
-render();
-
+save();
 }
 
 function backup(){
-
 let a=document.createElement('a');
 
-let url=URL.createObjectURL(
-new Blob(
+let url=URL.createObjectURL(new Blob(
 [JSON.stringify({db,rate},null,2)],
 {type:'application/json'}
-)
-);
+));
 
 a.href=url;
 a.download='my-shift-backup.json';
 a.click();
 
 setTimeout(()=>URL.revokeObjectURL(url),1000);
-
 }
 
 async function restore(el){
-
 try{
-
 let x=JSON.parse(await el.files[0].text());
 
-if(
-!x.db||
+if(!x.db||
 typeof x.db!=='object'||
 Array.isArray(x.db)||
 !Object.entries(x.db).every(([k,v])=>
@@ -609,20 +1098,16 @@ v.every(e=>
 typeof e.t==='string'&&
 Number.isFinite(e.n)&&e.n>0&&
 Number.isFinite(e.c)&&e.c>0
-)
-)||
-!Number.isFinite(x.rate)||
-x.rate<0
-)throw Error();
+))||
+!Number.isFinite(x.rate)||x.rate<0){
+throw Error();
+}
 
 if(!confirm('Заменить журнал резервной копией?'))return;
 
 db=x.db;
 rate=x.rate;
-
-localStorage.shiftRate=rate;
 $('rate').value=rate;
-
 save();
 
 }catch(e){
@@ -630,16 +1115,28 @@ alert('Не удалось восстановить копию');
 }finally{
 el.value='';
 }
+}
 
+for(let t of [...types,{id:'custom',t:'Произвольная работа'}]){
+let opt=document.createElement('option');
+opt.value=t.id;
+opt.textContent=t.t;
+$('editType').append(opt);
 }
 
 $('rate').value=rate;
+setNow();
 render();
+
+setInterval(updateTimer,1000);
+
+document.addEventListener('visibilitychange',()=>{
+if(!document.hidden)updateTimer();
+});
 
 if(location.protocol==='https:'&&'serviceWorker' in navigator){
 navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-
 </script>
 </body>
 </html>
