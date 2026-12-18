@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -9,71 +10,264 @@
 <title>Моя смена</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#edf4ff;font:16px -apple-system,BlinkMacSystemFont,sans-serif}
-main{max-width:520px;margin:auto;padding:24px 16px 50px}
+body{
+margin:0;
+background:#101827;
+color:#edf4ff;
+font:16px -apple-system,BlinkMacSystemFont,sans-serif;
+-webkit-tap-highlight-color:transparent;
+}
+main{
+max-width:520px;
+margin:auto;
+padding:24px 16px 50px;
+padding-top:max(24px,env(safe-area-inset-top));
+}
 h1{font-size:34px;margin:12px 0}
-section{background:#1c2b43;border-radius:22px;padding:18px;margin:14px 0}
+h3{margin:0 0 14px}
+section{
+background:#1c2b43;
+border-radius:22px;
+padding:18px;
+margin:14px 0;
+}
 small{color:#a6b6cc}
 button,input,textarea{font:inherit}
-button{border:0;border-radius:12px;padding:12px;background:#304764;color:#e5efff;cursor:pointer}
-input,textarea{width:100%;border:1px solid #43536b;border-radius:12px;padding:12px;background:#101827;color:white;min-width:0}
+button{
+border:0;
+border-radius:12px;
+padding:12px;
+background:#304764;
+color:#edf4ff;
+cursor:pointer;
+}
+button:active{opacity:.75}
+input,textarea{
+width:100%;
+min-width:0;
+border:1px solid #43536b;
+border-radius:12px;
+padding:12px;
+background:#101827;
+color:white;
+}
 textarea{resize:vertical}
-.hero{background:#173b83;color:white}
-.big{font-size:38px;font-weight:750;margin:8px 0}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
-.row span{flex:1}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
-.grid button{padding:10px 0;background:#26374f;color:#b9c9de}
-.grid .work{background:#245b50;color:#b9ffdf}
-.grid .sel{outline:2px solid #80b5ff}
-.primary{background:#1759d5;color:white;width:100%}
-h3{margin:0 0 12px}
+.hero{
+background:linear-gradient(135deg,#173b83,#2158a8);
+color:white;
+}
+.big{
+font-size:38px;
+font-weight:750;
+margin:8px 0;
+}
+.earnings{
+font-size:27px;
+font-weight:700;
+color:#91ffbf;
+}
+.row{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:8px;
+margin:10px 0;
+}
+.row span{
+flex:1;
+min-width:0;
+overflow-wrap:anywhere;
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(7,minmax(0,1fr));
+gap:6px;
+text-align:center;
+}
+.grid button{
+position:relative;
+padding:0;
+width:100%;
+aspect-ratio:1;
+border-radius:10px;
+background:#26374f;
+color:#b9c9de;
+font-weight:500;
+border:2px solid transparent;
+}
+.grid button.work{
+background:#16854b;
+color:white;
+font-weight:650;
+}
+.grid button.sel{
+border:3px solid #80b5ff;
+box-shadow:0 0 8px #80b5ff;
+color:white;
+font-weight:750;
+}
+.grid button.work.sel{
+background:#16854b;
+}
+.grid button:not(.work).sel{
+background:#1759d5;
+}
+.grid button.today::after{
+content:"";
+position:absolute;
+bottom:3px;
+left:50%;
+transform:translateX(-50%);
+width:5px;
+height:5px;
+border-radius:50%;
+background:white;
+}
+.primary{
+background:#1759d5;
+color:white;
+width:100%;
+font-weight:600;
+}
 .err{color:#ffb4a9}
+.legend{
+display:flex;
+flex-wrap:wrap;
+gap:12px;
+font-size:12px;
+color:#b9c9de;
+margin-top:16px;
+}
+.dot{
+display:inline-block;
+width:12px;
+height:12px;
+border-radius:3px;
+margin-right:5px;
+vertical-align:middle;
+}
+.selected-info{
+background:#101827;
+border-radius:12px;
+padding:14px;
+margin-top:16px;
+}
+.month-total{
+margin-top:14px;
+line-height:1.6;
+}
+.quick-row{
+padding:10px 0;
+border-bottom:1px solid #30415b;
+}
+.quick-row button{
+background:#1759d5;
+min-width:48px;
+}
+.quick-row small{
+display:block;
+margin-top:4px;
+}
+.delete{
+background:#633746;
+color:#ffb9c5;
+font-size:13px;
+}
 </style>
 </head>
 <body>
 <main>
+
 <small>ЛИЧНЫЙ УЧЁТ · АЭРОПОРТ</small>
 <h1>Моя смена ✈️</h1>
+
 <section class="hero">
 <small id="status"></small>
 <div class="big" id="total"></div>
-<div id="money"></div>
+<div class="earnings" id="money"></div>
+<p id="taskCount"></p>
 </section>
+
 <section>
+<h3>📅 График работы</h3>
+
 <div class="row">
-<button onclick="move(-1)">‹</button>
+<button onclick="move(-1)">❮</button>
 <b id="month"></b>
-<button onclick="move(1)">›</button>
+<button onclick="move(1)">❯</button>
 </div>
+
 <div class="grid" id="cal"></div>
-<p><small>Зелёные дни — смены 08:00–20:00</small></p>
-<b id="monthly"></b>
+
+<div class="legend">
+<span><i class="dot" style="background:#16854b"></i>Смена</span>
+<span><i class="dot" style="background:#26374f"></i>Выходной</span>
+<span><i class="dot" style="border:2px solid #80b5ff"></i>Выбрано</span>
+</div>
+
+<div class="selected-info">
+<b id="selectedDate"></b>
+<p id="selectedStatus"></p>
+<button onclick="goToday()">Сегодня</button>
+</div>
+
+<div class="month-total">
+<small>СТАТИСТИКА ЗА МЕСЯЦ</small>
+<div id="monthShifts"></div>
+<div id="monthly"></div>
+</div>
 </section>
+
 <section>
-<h3>Добавить работу</h3>
+<h3>➕ Добавить работу</h3>
 <div id="quick"></div>
-<textarea id="note" rows="3" placeholder="Например: 2 экипажа, 3 встречи, 1 ребёнок"></textarea>
-<p><button class="primary" onclick="parse()">Распознать и добавить</button></p>
+
+<p><small>Ввод текстом или голосом</small></p>
+
+<textarea id="note" rows="3"
+placeholder="Например: 2 экипажа, 3 встречи, 1 ребёнок"></textarea>
+
+<p>
+<button class="primary" onclick="parse()">
+Распознать и добавить
+</button>
+</p>
+
 <div id="msg" class="err"></div>
+
 <div class="row">
-<input id="manual" type="number" min="0" step="0.1" placeholder="Коэффициент вручную">
+<input id="manual" type="number" min="0"
+step="0.1" placeholder="Коэффициент вручную">
 <button onclick="manualAdd()">Добавить</button>
 </div>
 </section>
+
 <section>
-<h3>Журнал смены</h3>
+<h3>📝 Журнал смены</h3>
+<small id="journalDate"></small>
 <div id="log"></div>
 </section>
+
 <section>
-<h3>Стоимость единицы</h3>
-<input id="rate" type="number" min="0" step="0.01" oninput="saveRate()">
+<h3>⚙️ Настройки</h3>
+<p>Стоимость одного коэффициента, ₽</p>
+
+<input id="rate" type="number"
+min="0" step="0.01" onchange="saveRate()">
+
+<p><small>График: 2/2 · 08:00–20:00</small></p>
+<p><small>Начало графика: 18.12.2026</small></p>
+
 <p><small>Данные хранятся на твоём устройстве.</small></p>
-<button onclick="backup()">Экспорт журнала</button>
+
+<button onclick="backup()">Скачать резервную копию</button>
+
 <p>Восстановить копию</p>
 <input type="file" accept=".json" onchange="restore(this)">
 </section>
+
 </main>
+
 <script>
 const types=[
 ['✈️ Экипаж',2,/экипаж/],
@@ -81,141 +275,371 @@ const types=[
 ['🛬 Встреча',2.8,/встреч|встрет/],
 ['🛫 Проводы',2.9,/провод|провож|провёл|провел/]
 ];
-let db={},rate=450;
+
+let db={};
+let rate=450;
+
 try{
 db=JSON.parse(localStorage.shiftData||'{}');
 rate=Number(localStorage.shiftRate||450);
 }catch(e){}
+
 const $=x=>document.getElementById(x);
-const fmt=x=>Number(x.toFixed(2)).toLocaleString('ru-RU');
+
+const fmt=x=>Number(x.toFixed(2))
+.toLocaleString('ru-RU');
+
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+const dateText=k=>new Date(k+'T12:00:00')
+.toLocaleDateString('ru-RU',{
+day:'numeric',
+month:'long',
+year:'numeric'
+});
+
 let day=key(new Date());
-let view=new Date(new Date().getFullYear(),new Date().getMonth(),1);
-const work=k=>((Math.round((Date.parse(k)-Date.parse('2026-12-20'))/86400000)%4+4)%4)<2;
-const sum=a=>(a||[]).reduce((s,x)=>s+x.n*x.c,0);
+
+let view=new Date(
+new Date().getFullYear(),
+new Date().getMonth(),
+1
+);
+
+const work=k=>{
+let diff=Math.round(
+(Date.parse(k)-Date.parse('2026-12-18'))/86400000
+);
+return ((diff%4+4)%4)<2;
+};
+
+const sum=a=>(a||[])
+.reduce((s,x)=>s+x.n*x.c,0);
+
 function save(){
-try{localStorage.shiftData=JSON.stringify(db)}
-catch(e){alert('Не удалось сохранить данные. Экспортируй журнал.')}
+try{
+localStorage.shiftData=JSON.stringify(db);
+}catch(e){
+alert('Не удалось сохранить данные. Сделай резервную копию.');
+}
 render();
 }
+
 function add(t,n,c){
 (db[day]??=[]).push({t,n,c});
 save();
 }
+
 function move(n){
-view=new Date(view.getFullYear(),view.getMonth()+n,1);
+view=new Date(
+view.getFullYear(),
+view.getMonth()+n,
+1
+);
 render();
 }
+
 function select(k){
 day=k;
+$('msg').textContent='';
 render();
 }
+
+function goToday(){
+let now=new Date();
+day=key(now);
+view=new Date(now.getFullYear(),now.getMonth(),1);
+render();
+}
+
 function render(){
+
 let s=sum(db[day]);
-$('status').textContent=day.split('-').reverse().join('.')+' · '+(work(day)?'08:00–20:00':'Выходной');
+let count=(db[day]||[]).reduce((a,x)=>a+x.n,0);
+
+$('status').textContent=
+dateText(day)+' · '+(work(day)?'08:00–20:00':'Выходной');
+
 $('total').textContent=fmt(s)+' коэф.';
 $('money').textContent=fmt(s*rate)+' ₽';
-$('month').textContent=view.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
-let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<small>${x}</small>`).join('');
+$('taskCount').textContent='Количество заданий: '+count;
+
+$('selectedDate').textContent=dateText(day);
+
+$('selectedStatus').textContent=work(day)
+?'🟢 Рабочая смена · 08:00–20:00'
+:'⚪ Выходной день';
+
+$('selectedStatus').style.color=work(day)
+?'#69e6a3':'#a6b6cc';
+
+$('month').textContent=view.toLocaleDateString(
+'ru-RU',{month:'long',year:'numeric'}
+);
+
+let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс']
+.map(x=>`<small>${x}</small>`).join('');
+
 h+='<span></span>'.repeat((view.getDay()+6)%7);
-for(let i=1;i<=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();i++){
-let k=key(new Date(view.getFullYear(),view.getMonth(),i));
-h+=`<button class="${work(k)?'work':''} ${k===day?'sel':''}" onclick="select('${k}')">${i}</button>`;
+
+let days=new Date(
+view.getFullYear(),
+view.getMonth()+1,
+0
+).getDate();
+
+let shifts=0;
+let today=key(new Date());
+
+for(let i=1;i<=days;i++){
+
+let k=key(new Date(
+view.getFullYear(),
+view.getMonth(),
+i
+));
+
+if(work(k))shifts++;
+
+h+=`<button
+class="${work(k)?'work':''} ${k===day?'sel':''} ${k===today?'today':''}"
+aria-pressed="${k===day}"
+onclick="select('${k}')">${i}</button>`;
+
 }
+
 $('cal').innerHTML=h;
-let m=Object.keys(db).filter(k=>k.startsWith(key(view).slice(0,7))).reduce((a,k)=>a+sum(db[k]),0);
-$('monthly').textContent='За месяц: '+fmt(m)+' коэф. · '+fmt(m*rate)+' ₽';
+
+let m=Object.keys(db)
+.filter(k=>k.startsWith(key(view).slice(0,7)))
+.reduce((a,k)=>a+sum(db[k]),0);
+
+$('monthShifts').textContent=
+'Смен: '+shifts+' · Часов по графику: '+shifts*12;
+
+$('monthly').textContent=
+fmt(m)+' коэф. · '+fmt(m*rate)+' ₽';
+
+$('journalDate').textContent=dateText(day);
+
 $('log').replaceChildren();
+
 (db[day]||[]).forEach((x,i)=>{
+
 let r=document.createElement('div');
-r.className='row';
+r.className='row quick-row';
+
 let a=document.createElement('span');
-a.textContent=x.t+' × '+x.n+' = '+fmt(x.n*x.c);
+
+a.textContent=x.t+' × '+x.n+
+' = '+fmt(x.n*x.c)+' коэф.';
+
+let money=document.createElement('small');
+money.textContent=fmt(x.n*x.c*rate)+' ₽';
+
+a.append(money);
+
 let b=document.createElement('button');
 b.textContent='Удалить';
+b.className='delete';
+
 b.onclick=()=>{
 if(confirm('Удалить запись?')){
 db[day].splice(i,1);
 save();
 }
 };
+
 r.append(a,b);
 $('log').append(r);
+
 });
-if(!(db[day]||[]).length)$('log').textContent='Пока нет записей';
+
+if(!(db[day]||[]).length){
+$('log').textContent='Пока нет записей';
 }
+
+renderQuick();
+
+}
+
+function renderQuick(){
+
+$('quick').replaceChildren();
+
+types.forEach(([t,c])=>{
+
+let r=document.createElement('div');
+r.className='row quick-row';
+
+let s=document.createElement('span');
+s.textContent=t;
+
+let sub=document.createElement('small');
+sub.textContent=fmt(c)+' коэф. · '+fmt(c*rate)+' ₽';
+
+s.append(sub);
+
+let b=document.createElement('button');
+b.textContent='+1';
+b.onclick=()=>add(t,1,c);
+
+r.append(s,b);
+$('quick').append(r);
+
+});
+
+}
+
 function parse(){
-let parts=$('note').value.toLowerCase().split(/[,;\n]+|\s+и\s+/).filter(x=>x.trim());
+
+$('msg').textContent='';
+
+let parts=$('note').value
+.toLowerCase()
+.split(/[,;\n]+|\s+и\s+/)
+.filter(x=>x.trim());
+
 let entries=[];
+
 for(let p of parts){
+
 let matches=types.filter(t=>t[2].test(p));
 let nums=p.match(/\d+/g);
+
 if(matches.length!==1||(nums&&nums.length>1)){
-$('msg').textContent='Не удалось распознать: '+p+'. Раздели задания запятыми.';
+$('msg').textContent=
+'Не удалось распознать: '+p+
+'. Раздели задания запятыми.';
 return;
 }
+
 let n=nums?Number(nums[0]):1;
+
 if(!n||!Number.isSafeInteger(n)){
 $('msg').textContent='Укажи правильное количество';
 return;
 }
-entries.push({t:matches[0][0],n,c:matches[0][1]});
+
+entries.push({
+t:matches[0][0],
+n,
+c:matches[0][1]
+});
+
 }
+
 if(!entries.length)return;
+
 let total=sum(entries);
-if(!confirm('Добавить '+fmt(total)+' коэф. ('+fmt(total*rate)+' ₽)?'))return;
+
+if(!confirm(
+'Добавить '+fmt(total)+' коэф. ('+
+fmt(total*rate)+' ₽) за '+dateText(day)+'?'
+))return;
+
 (db[day]??=[]).push(...entries);
+
 $('note').value='';
 $('msg').textContent='';
+
 save();
+
 }
+
 function manualAdd(){
+
 let n=Number($('manual').value);
+
 if(Number.isFinite(n)&&n>0){
 add('Вручную',1,n);
 $('manual').value='';
 }
+
 }
+
 function saveRate(){
-rate=Math.max(0,Number($('rate').value)||0);
+
+let n=Number($('rate').value);
+
+if(!Number.isFinite(n)||n<0){
+$('rate').value=rate;
+return;
+}
+
+rate=n;
 localStorage.shiftRate=rate;
 render();
+
 }
+
 function backup(){
+
 let a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([JSON.stringify({db,rate},null,2)],{type:'application/json'}));
+
+let url=URL.createObjectURL(
+new Blob(
+[JSON.stringify({db,rate},null,2)],
+{type:'application/json'}
+)
+);
+
+a.href=url;
 a.download='my-shift-backup.json';
 a.click();
+
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+
 }
+
 async function restore(el){
+
 try{
+
 let x=JSON.parse(await el.files[0].text());
-if(!x.db||typeof x.db!=='object'||Array.isArray(x.db)||!Object.entries(x.db).every(([k,v])=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(v)&&v.every(e=>typeof e.t==='string'&&Number.isFinite(e.n)&&e.n>0&&Number.isFinite(e.c)&&e.c>0))||!Number.isFinite(x.rate)||x.rate<0)throw Error();
+
+if(
+!x.db||
+typeof x.db!=='object'||
+Array.isArray(x.db)||
+!Object.entries(x.db).every(([k,v])=>
+/^\d{4}-\d{2}-\d{2}$/.test(k)&&
+Array.isArray(v)&&
+v.every(e=>
+typeof e.t==='string'&&
+Number.isFinite(e.n)&&e.n>0&&
+Number.isFinite(e.c)&&e.c>0
+)
+)||
+!Number.isFinite(x.rate)||
+x.rate<0
+)throw Error();
+
 if(!confirm('Заменить журнал резервной копией?'))return;
+
 db=x.db;
 rate=x.rate;
+
 localStorage.shiftRate=rate;
 $('rate').value=rate;
+
 save();
-}catch(e){alert('Не удалось восстановить копию')}
-finally{el.value=''}
+
+}catch(e){
+alert('Не удалось восстановить копию');
+}finally{
+el.value='';
 }
+
+}
+
 $('rate').value=rate;
-types.forEach(([t,c])=>{
-let r=document.createElement('div');
-r.className='row';
-let s=document.createElement('span');
-s.textContent=t+' · '+fmt(c)+' коэф. · '+fmt(c*rate)+' ₽';
-let b=document.createElement('button');
-b.textContent='+1';
-b.onclick=()=>add(t,1,c);
-r.append(s,b);
-$('quick').append(r);
-});
 render();
+
 if(location.protocol==='https:'&&'serviceWorker' in navigator){
 navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+
 </script>
 </body>
 </html>
