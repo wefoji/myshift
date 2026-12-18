@@ -13,7 +13,7 @@
 :root{
 --bg:#101827;
 --card:#1c2b43;
---blue:#397cf5;
+--blue:#1759d5;
 --green:#69e6a3;
 --muted:#a6b6cc;
 }
@@ -41,6 +41,7 @@ border:1px solid #293c57;
 border-radius:22px;
 padding:18px;
 margin:14px 0;
+min-width:0;
 animation:appear .35s ease both;
 }
 @keyframes appear{
@@ -67,7 +68,9 @@ transition:transform .15s,background .2s,opacity .2s;
 button:active{transform:scale(.94);opacity:.8}
 button:disabled{opacity:.35}
 input,textarea,select{
+display:block;
 width:100%;
+max-width:100%;
 min-width:0;
 border:1px solid #43536b;
 border-radius:12px;
@@ -75,6 +78,14 @@ padding:12px;
 background:var(--bg);
 color:white;
 color-scheme:dark;
+}
+input[type="time"]{
+-webkit-appearance:none;
+appearance:none;
+min-height:48px;
+}
+input[type="time"]::-webkit-date-and-time-value{
+text-align:center;
 }
 textarea{resize:vertical}
 .hero{
@@ -94,9 +105,8 @@ justify-content:space-between;
 gap:8px;
 margin:10px 0;
 }
-.row>div,.row>span{min-width:0}
+.row>*{min-width:0}
 .flex{flex:1}
-.wrap{flex-wrap:wrap}
 .grid{
 display:grid;
 grid-template-columns:repeat(7,minmax(0,1fr));
@@ -138,11 +148,7 @@ height:5px;
 border-radius:50%;
 background:white;
 }
-.primary{
-background:#1759d5;
-color:white;
-font-weight:600;
-}
+.primary{background:var(--blue);color:white;font-weight:600}
 .full{width:100%}
 .green{background:#16854b}
 .red{background:#633746;color:#ffc1cc}
@@ -167,6 +173,7 @@ background:var(--bg);
 border-radius:14px;
 padding:14px;
 margin-top:14px;
+min-width:0;
 }
 .quick-row{
 padding:10px 0;
@@ -176,15 +183,26 @@ border-bottom:1px solid #30415b;
 .quick-row button{min-width:48px}
 .timer{
 text-align:center;
-font-size:48px;
+font-size:clamp(32px,10vw,48px);
 font-weight:700;
 font-variant-numeric:tabular-nums;
-letter-spacing:1px;
 margin:16px 0;
 }
 .running{
 border-color:#39d98a;
 animation:pulse 2s infinite;
+}
+.maas-buttons{
+display:grid;
+grid-template-columns:1.6fr 1fr;
+gap:8px;
+margin-top:12px;
+}
+.maas-buttons button{
+width:100%;
+min-width:0;
+padding:14px 6px;
+font-size:15px;
 }
 .presets{
 display:grid;
@@ -203,6 +221,15 @@ animation:appear .25s ease both;
 font-weight:600;
 overflow-wrap:anywhere;
 }
+.journal-note{
+display:block;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+color:var(--muted);
+padding:10px;
+background:#1c2b43;
+border-radius:9px;
+}
 .time{
 color:#80b5ff;
 font-size:13px;
@@ -215,10 +242,7 @@ gap:6px;
 flex-wrap:wrap;
 margin-top:12px;
 }
-.actions button{
-padding:9px 12px;
-font-size:14px;
-}
+.actions button{padding:9px 12px;font-size:14px}
 .positive{color:var(--green)}
 .err{color:#ffb4a9}
 label{
@@ -241,6 +265,28 @@ color:#edf4ff;
 dialog::backdrop{
 background:#000a;
 backdrop-filter:blur(4px);
+}
+#toast{
+position:fixed;
+bottom:max(24px,env(safe-area-inset-bottom));
+left:50%;
+transform:translate(-50%,20px);
+background:#17633e;
+color:white;
+padding:14px 18px;
+border-radius:16px;
+box-shadow:0 8px 30px #0005;
+width:max-content;
+max-width:90%;
+text-align:center;
+opacity:0;
+pointer-events:none;
+transition:opacity .2s,transform .2s;
+z-index:100;
+}
+#toast.show{
+opacity:1;
+transform:translate(-50%,0);
 }
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){
@@ -297,7 +343,7 @@ transition:none!important;
 
 <label>Ввод текстом или голосом</label>
 <textarea id="note" rows="3"
-placeholder="2 экипажа, 3 встречи, 1 ребёнок, 2 вспомогательные работы"></textarea>
+placeholder="2 экипажа, 3 встречи, 1 ребёнок, MAAS 30 минут"></textarea>
 <p>
 <button class="primary full" onclick="parse()">
 Распознать и добавить
@@ -305,11 +351,24 @@ placeholder="2 экипажа, 3 встречи, 1 ребёнок, 2 вспом�
 </p>
 <div id="msg" class="err"></div>
 
-<label>Произвольный коэффициент</label>
-<div class="row">
-<input id="manual" type="number" min="0" step="any"
-placeholder="Коэффициент">
-<button onclick="manualAdd()">Добавить</button>
+<div class="inner">
+<h3>📝 Произвольная работа</h3>
+
+<label>Коэффициент</label>
+<input id="manual" type="text"
+inputmode="decimal"
+placeholder="Например, 0,5"
+oninput="previewCustom()">
+
+<label>Примечание</label>
+<textarea id="manualNote" rows="3"
+placeholder="За какую работу начислен коэффициент?"></textarea>
+
+<p class="positive" id="customPreview"></p>
+
+<button class="primary full" onclick="manualAdd()">
+＋ Добавить работу
+</button>
 </div>
 </section>
 
@@ -318,9 +377,8 @@ placeholder="Коэффициент">
 <small>1 час = 1 коэффициент</small>
 
 <div class="timer" id="clock">00:00:00</div>
-<p id="timerStatus" class="muted" style="text-align:center">
-Таймер не запущен
-</p>
+<p id="timerStatus" class="muted" style="text-align:center"></p>
+
 <div class="row">
 <div>
 <small>Коэффициент</small>
@@ -332,37 +390,51 @@ placeholder="Коэффициент">
 </div>
 </div>
 
-<button class="green full" id="startBtn" onclick="startTimer()">
+<div class="maas-buttons" id="maasButtons">
+<button class="green" onclick="startTimer()">
 ▶ Начать работу
 </button>
-<button class="primary full" id="stopBtn" onclick="stopTimer()" hidden>
+<button class="primary" onclick="quickMaas()">
+＋1 час
+</button>
+</div>
+
+<button class="primary full" id="stopBtn"
+onclick="stopTimer()" hidden>
 ■ Завершить и сохранить
 </button>
-<p>
-<button class="red full" id="cancelBtn" onclick="cancelTimer()" hidden>
+
+<p id="cancelRow" hidden>
+<button class="red full" onclick="cancelTimer()">
 Сбросить таймер
 </button>
 </p>
 
 <div class="inner">
 <h3>Добавить время вручную</h3>
+
 <div class="presets">
 <button onclick="preset(15)">15 мин</button>
 <button onclick="preset(30)">30 мин</button>
 <button onclick="preset(60)">1 час</button>
 <button onclick="preset(120)">2 часа</button>
 </div>
+
 <div class="row">
 <div class="flex">
 <label>Часы</label>
-<input id="hours" type="number" min="0" max="12" value="0" oninput="previewMaas()">
+<input id="hours" type="number" min="0"
+max="12" value="0" oninput="previewMaas()">
 </div>
 <div class="flex">
 <label>Минуты</label>
-<input id="minutes" type="number" min="0" max="59" value="30" oninput="previewMaas()">
+<input id="minutes" type="number" min="0"
+max="59" value="30" oninput="previewMaas()">
 </div>
 </div>
+
 <p class="positive" id="maasPreview"></p>
+
 <button class="primary full" onclick="addMaas()">
 Добавить работу на стойке
 </button>
@@ -387,17 +459,28 @@ placeholder="Коэффициент">
 
 <section>
 <h2>⚙️ Настройки</h2>
+
 <label>Стоимость одного коэффициента, ₽</label>
-<input id="rate" type="number" min="0" step="0.01" onchange="saveRate()">
+<input id="rate" type="number"
+min="0" step="0.01" onchange="saveRate()">
+
 <p><small>График 2/2 · 08:00–20:00</small></p>
 <p><small>Начало графика: 18.12.2026</small></p>
 <p><small>Записи сохраняются на устройстве.</small></p>
-<button class="full" onclick="backup()">Скачать резервную копию</button>
+
+<button class="full" onclick="backup()">
+Скачать резервную копию
+</button>
+
 <label>Восстановить резервную копию</label>
 <input type="file" accept=".json" onchange="restore(this)">
-<p><small>Моя смена · Версия 3.0</small></p>
+
+<p><small>Моя смена · Версия 3.2</small></p>
 </section>
+
 </main>
+
+<div id="toast" role="status"></div>
 
 <dialog id="editor">
 <h2>Редактирование записи</h2>
@@ -413,18 +496,23 @@ placeholder="Коэффициент">
 
 <div id="editRegular">
 <label>Количество заданий</label>
-<input id="editN" type="number" min="1" step="1" oninput="editPreview()">
+<input id="editN" type="number" min="1"
+step="1" oninput="editPreview()">
+
 <label>Коэффициент за одно задание</label>
-<input id="editC" type="number" min="0" step="any" oninput="editPreview()">
+<input id="editC" type="text"
+inputmode="decimal" oninput="editPreview()">
 </div>
 
 <div id="editMaas" hidden>
 <label>Продолжительность в минутах</label>
-<input id="editMinutes" type="number" min="1" max="720" oninput="editPreview()">
+<input id="editMinutes" type="number"
+min="0" step="any" oninput="editPreview()">
 </div>
 
-<label>Комментарий</label>
-<textarea id="editNote" rows="2"></textarea>
+<label>Примечание</label>
+<textarea id="editNote" rows="3"></textarea>
+
 <p class="positive" id="editPreview"></p>
 <p class="err" id="editError"></p>
 
@@ -445,7 +533,7 @@ const types=[
 {id:'crew',t:'✈️ Экипаж',c:2,re:/экипаж/},
 {id:'child',t:'👶 Дети',c:1.4,re:/дет|реб[её]н|ребят/},
 {id:'meet',t:'🛬 Встреча',c:2.8,re:/встреч|встрет/},
-{id:'send',t:'🛫 Проводы',c:2.9,re:/провод|провож|провёл|провел/},
+{id:'send',t:'🛫 Проводы',c:2.9,re:/провод|провож|пров[её]л/},
 {id:'aux',t:'🛠️ Вспомогательные работы',c:.5,re:/вспомогател/},
 {id:'maas',t:'🖥️ Стойка MAAS',c:1,re:/maas|маас|стойк/}
 ];
@@ -453,15 +541,20 @@ const types=[
 let db={},rate=450,timer=null;
 
 try{
-db=JSON.parse(localStorage.shiftData||'{}');
+db=JSON.parse(localStorage.shiftData||'{}')||{};
 rate=Number(localStorage.shiftRate||450);
 timer=JSON.parse(localStorage.shiftTimer||'null');
-}catch(e){}
+}catch(e){
+alert('Ошибка чтения сохранённых данных');
+}
 
 const fmt=x=>Number(x.toFixed(3)).toLocaleString('ru-RU');
+
 const rub=x=>x.toLocaleString('ru-RU',{
 maximumFractionDigits:2
 })+' ₽';
+
+const num=x=>Number(String(x).trim().replace(',','.'));
 
 const pad=x=>String(x).padStart(2,'0');
 
@@ -476,9 +569,12 @@ day:'numeric',month:'long',year:'numeric'
 
 let day=key(new Date());
 let view=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let customTime=false;
 
 const work=k=>{
-let diff=Math.round((Date.parse(k)-Date.parse('2026-12-18'))/86400000);
+let diff=Math.round(
+(Date.parse(k)-Date.parse('2026-12-18'))/86400000
+);
 return ((diff%4+4)%4)<2;
 };
 
@@ -488,38 +584,62 @@ const identify=x=>x.type||
 (types.find(t=>t.re.test(x.t.toLowerCase()))||{}).id||
 'custom';
 
+let toastTimer;
+
+function toast(text){
+$('toast').textContent=text;
+$('toast').classList.add('show');
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>{
+$('toast').classList.remove('show');
+},1800);
+}
+
 function save(){
 try{
 localStorage.shiftData=JSON.stringify(db);
 localStorage.shiftRate=rate;
 }catch(e){
 alert('Не удалось сохранить данные. Сделай резервную копию.');
+render();
+return false;
 }
 render();
+return true;
 }
 
 function saveTimer(){
 try{
 localStorage.shiftTimer=JSON.stringify(timer);
+return true;
 }catch(e){
 alert('Не удалось сохранить состояние таймера.');
+return false;
 }
 }
 
 function setNow(){
+customTime=false;
 $('entryTime').value=timeNow();
 }
 
+$('entryTime').addEventListener('input',()=>{
+customTime=true;
+});
+
 function entryTime(){
-return $('entryTime').value||timeNow();
+return customTime&&$('entryTime').value?
+$('entryTime').value:timeNow();
 }
 
 function add(t,n,c,type,extra={}){
 (db[day]??=[]).push({
 t,n,c,type,time:entryTime(),...extra
 });
-save();
+if(save()){
 animateTotal();
+toast('✓ Добавлено: '+fmt(n*c)+' коэф. · '+rub(n*c*rate));
+}
 }
 
 function animateTotal(){
@@ -539,6 +659,7 @@ render();
 function select(k){
 day=k;
 $('msg').textContent='';
+setNow();
 render();
 }
 
@@ -546,43 +667,58 @@ function goToday(){
 let now=new Date();
 day=key(now);
 view=new Date(now.getFullYear(),now.getMonth(),1);
+setNow();
 render();
 }
 
 function render(){
 let s=sum(db[day]);
 
-$('status').textContent=dateText(day)+' · '+(work(day)?'08:00–20:00':'Выходной');
+$('status').textContent=dateText(day)+' · '+
+(work(day)?'08:00–20:00':'Выходной');
 
 $('total').textContent=fmt(s)+' коэф.';
 $('money').textContent=rub(s*rate);
 
-$('taskCount').textContent='Записей в журнале: '+(db[day]||[]).length;
+$('taskCount').textContent=
+'Записей в журнале: '+(db[day]||[]).length;
 
 $('selectedDate').textContent=dateText(day);
+
 $('selectedStatus').textContent=work(day)?
 '🟢 Рабочая смена · 08:00–20:00':
 '⚪ Выходной день';
 
-$('selectedStatus').style.color=work(day)?'#69e6a3':'#a6b6cc';
+$('selectedStatus').style.color=work(day)?
+'#69e6a3':'#a6b6cc';
 
-$('month').textContent=view.toLocaleDateString('ru-RU',{
-month:'long',year:'numeric'
-});
+$('month').textContent=view.toLocaleDateString(
+'ru-RU',{month:'long',year:'numeric'}
+);
 
 let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс']
 .map(x=>`<small>${x}</small>`).join('');
 
 h+='<span></span>'.repeat((view.getDay()+6)%7);
 
-let days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+let days=new Date(
+view.getFullYear(),view.getMonth()+1,0
+).getDate();
+
 let shifts=0;
 let today=key(new Date());
 
 for(let i=1;i<=days;i++){
-let k=key(new Date(view.getFullYear(),view.getMonth(),i));
+let k=key(new Date(
+view.getFullYear(),view.getMonth(),i
+));
+
 if(work(k))shifts++;
-h+=`<button class="${work(k)?'work':''} ${k===day?'sel':''} ${k===today?'today':''}" aria-pressed="${k===day}" onclick="select('${k}')">${i}</button>`;
+
+h+=`<button
+class="${work(k)?'work':''} ${k===day?'sel':''} ${k===today?'today':''}"
+aria-pressed="${k===day}"
+onclick="select('${k}')">${i}</button>`;
 }
 
 $('cal').innerHTML=h;
@@ -591,8 +727,11 @@ let m=Object.keys(db)
 .filter(k=>k.startsWith(key(view).slice(0,7)))
 .reduce((a,k)=>a+sum(db[k]),0);
 
-$('monthShifts').textContent='Смен: '+shifts+' · Часов: '+shifts*12;
-$('monthly').textContent=fmt(m)+' коэф. · '+rub(m*rate);
+$('monthShifts').textContent=
+'Смен: '+shifts+' · Часов: '+shifts*12;
+
+$('monthly').textContent=
+fmt(m)+' коэф. · '+rub(m*rate);
 
 $('journalDate').textContent=dateText(day);
 
@@ -600,7 +739,17 @@ renderQuick();
 renderLog();
 renderBreakdown();
 previewMaas();
+previewCustom();
 updateTimer();
+}
+
+function action(text,fn,cls='',disabled=false){
+let b=document.createElement('button');
+b.textContent=text;
+b.onclick=fn;
+b.className=cls;
+b.disabled=disabled;
+return b;
 }
 
 function renderQuick(){
@@ -618,10 +767,7 @@ let sub=document.createElement('small');
 sub.textContent=fmt(t.c)+' коэф. · '+rub(t.c*rate);
 s.append(sub);
 
-let b=document.createElement('button');
-b.className='primary';
-b.textContent='+1';
-b.onclick=()=>add(t.t,1,t.c,t.id);
+let b=action('+1',()=>add(t.t,1,t.c,t.id),'primary');
 
 r.append(s,b);
 $('quick').append(r);
@@ -632,8 +778,8 @@ function parse(){
 $('msg').textContent='';
 
 let parts=$('note').value.toLowerCase()
-.split(/[,;\n]+|\s+и\s+/)
-.filter(x=>x.trim());
+.split(/;|\n|,(?!\d)|\s+и\s+/)
+.map(x=>x.trim()).filter(Boolean);
 
 let entries=[];
 
@@ -648,13 +794,14 @@ return;
 let t=matches[0];
 
 if(t.id==='maas'){
-let hours=p.match(/(\d+(?:[.,]\d+)?)\s*(?:час|ч\b)/);
+let hours=p.match(/(\d+(?:[.,]\d+)?)\s*(?:час|ч)/);
 let mins=p.match(/(\d+)\s*мин/);
-let duration=(hours?Number(hours[1].replace(',','.'))*60:0)
+
+let duration=(hours?num(hours[1])*60:0)
 +(mins?Number(mins[1]):0);
 
 if(!duration||duration>720){
-$('msg').textContent='Укажи время MAAS, например: MAAS 30 минут';
+$('msg').textContent='Укажи время: MAAS 30 минут';
 return;
 }
 
@@ -688,21 +835,57 @@ if(!entries.length)return;
 
 let total=sum(entries);
 
-if(!confirm('Добавить '+fmt(total)+' коэф. ('+rub(total*rate)+') за '+dateText(day)+'?'))return;
+if(!confirm(
+'Добавить '+fmt(total)+' коэф. ('+
+rub(total*rate)+') за '+dateText(day)+'?'
+))return;
 
 (db[day]??=[]).push(...entries);
+
 $('note').value='';
-save();
+
+if(save()){
 animateTotal();
+toast('✓ Работы добавлены');
+}
+}
+
+function previewCustom(){
+let n=num($('manual').value);
+
+$('customPreview').textContent=
+'Будет начислено: '+rub(
+Number.isFinite(n)&&n>0?n*rate:0
+);
 }
 
 function manualAdd(){
-let n=Number($('manual').value);
+let n=num($('manual').value);
 
-if(Number.isFinite(n)&&n>0){
-add('Вручную',1,n,'custom');
-$('manual').value='';
+if(!Number.isFinite(n)||n<=0){
+alert('Укажи правильный коэффициент');
+return;
 }
+
+add('📝 Произвольная работа',1,n,'custom',{
+note:$('manualNote').value.trim()
+});
+
+$('manual').value='';
+$('manualNote').value='';
+previewCustom();
+}
+
+function quickMaas(){
+if(timer){
+alert('Сначала заверши активный таймер');
+return;
+}
+
+add('🖥️ Стойка MAAS',1,1,'maas',{
+minutes:60,
+time:timeNow()
+});
 }
 
 function preset(m){
@@ -715,7 +898,8 @@ function manualDuration(){
 let h=Number($('hours').value);
 let m=Number($('minutes').value);
 
-if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||m<0||m>59)return NaN;
+if(!Number.isInteger(h)||!Number.isInteger(m)||
+h<0||m<0||m>59)return NaN;
 
 return h*60+m;
 }
@@ -737,6 +921,8 @@ alert('Укажи правильное время');
 return;
 }
 
+if(timer&&!confirm('Таймер уже работает. Добавить отдельную запись?'))return;
+
 add('🖥️ Стойка MAAS',1,m/60,'maas',{
 minutes:m
 });
@@ -746,7 +932,7 @@ function startTimer(){
 if(timer)return;
 
 if(day!==key(new Date())){
-alert('Для запуска таймера выбери сегодняшний день.');
+alert('Для запуска таймера выбери сегодняшний день');
 return;
 }
 
@@ -758,10 +944,12 @@ time:timeNow()
 
 saveTimer();
 updateTimer();
+toast('▶ Таймер запущен');
 }
 
 function elapsedSeconds(){
-return timer?Math.max(0,Math.floor((Date.now()-timer.start)/1000)):0;
+return timer?
+Math.max(0,Math.floor((Date.now()-timer.start)/1000)):0;
 }
 
 function updateTimer(){
@@ -774,15 +962,17 @@ pad(Math.floor(sec/60)%60)+':'+pad(sec%60);
 $('timerCoef').textContent=fmt(sec/3600);
 $('timerMoney').textContent=rub(sec/3600*rate);
 
-$('startBtn').hidden=!!timer;
+$('maasButtons').hidden=!!timer;
 $('stopBtn').hidden=!timer;
-$('cancelBtn').hidden=!timer;
+$('cancelRow').hidden=!timer;
 
 $('timerCard').classList.toggle('running',!!timer);
 
 $('timerStatus').textContent=timer?
-'Работа начата в '+timer.time+' · '+dateText(timer.day):
+'Начато в '+timer.time+' · '+dateText(timer.day):
 'Таймер не запущен';
+
+if(!customTime)$('entryTime').value=timeNow();
 }
 
 function stopTimer(){
@@ -795,44 +985,47 @@ alert('Таймер только запущен');
 return;
 }
 
-let m=sec/60;
+if(!confirm(
+'Сохранить '+fmt(sec/60)+' мин. · '+
+rub(sec/3600*rate)+'?'
+))return;
 
-if(!confirm('Сохранить '+fmt(m)+' мин. · '+rub(sec/3600*rate)+'?'))return;
+let arr=(db[timer.day]??=[]);
 
-(db[timer.day]??=[]).push({
+arr.push({
 t:'🖥️ Стойка MAAS',
 type:'maas',
 n:1,
 c:sec/3600,
-minutes:m,
+minutes:sec/60,
 time:timer.time,
 endTime:timeNow()
 });
 
 day=timer.day;
+
 let d=new Date(day+'T12:00:00');
 view=new Date(d.getFullYear(),d.getMonth(),1);
 
+if(!save()){
+arr.pop();
+render();
+return;
+}
+
 timer=null;
 saveTimer();
-save();
+render();
 animateTotal();
+toast('✓ Работа на стойке сохранена');
 }
 
 function cancelTimer(){
 if(!confirm('Сбросить таймер без сохранения?'))return;
+
 timer=null;
 saveTimer();
 updateTimer();
-}
-
-function action(text,fn,cls='',disabled=false){
-let b=document.createElement('button');
-b.textContent=text;
-b.onclick=fn;
-b.className=cls;
-b.disabled=disabled;
-return b;
 }
 
 function renderLog(){
@@ -879,6 +1072,7 @@ card.append(time,title,totals);
 
 if(x.note){
 let note=document.createElement('small');
+note.className='journal-note';
 note.textContent=x.note;
 card.append(note);
 }
@@ -916,6 +1110,7 @@ db[day].sort((a,b)=>
 );
 
 save();
+toast('✓ Отсортировано по времени');
 }
 
 function removeEntry(i){
@@ -974,7 +1169,7 @@ let m=Number($('editMinutes').value);
 return {
 type,
 n:type==='maas'?1:Number($('editN').value),
-c:type==='maas'?m/60:Number($('editC').value),
+c:type==='maas'?m/60:num($('editC').value),
 minutes:m
 };
 }
@@ -994,11 +1189,12 @@ let name=$('editName').value.trim();
 
 if(!name||
 !Number.isSafeInteger(v.n)||v.n<=0||
-!Number.isFinite(v.c)||v.c<=0||
-(v.type==='maas'&&v.minutes>720)){
+!Number.isFinite(v.c)||v.c<=0){
 $('editError').textContent='Проверь введённые данные';
 return;
 }
+
+let old=db[editDay][editIndex];
 
 let x={
 t:name,
@@ -1011,13 +1207,21 @@ note:$('editNote').value.trim()
 
 if(v.type==='maas'){
 x.minutes=v.minutes;
+
+if(old.endTime&&old.time===x.time&&
+Math.abs((old.minutes||0)-v.minutes)<0.00001){
+x.endTime=old.endTime;
+}
 }
 
 db[editDay][editIndex]=x;
 
 $('editor').close();
-save();
+
+if(save()){
 animateTotal();
+toast('✓ Изменения сохранены');
+}
 }
 
 function renderBreakdown(){
@@ -1060,7 +1264,7 @@ box.textContent='Нет выполненных заданий';
 function saveRate(){
 let n=Number($('rate').value);
 
-if(!Number.isFinite(n)||n<0){
+if(!$('rate').value||!Number.isFinite(n)||n<0){
 $('rate').value=rate;
 return;
 }
@@ -1079,13 +1283,17 @@ let url=URL.createObjectURL(new Blob(
 
 a.href=url;
 a.download='my-shift-backup.json';
+document.body.append(a);
 a.click();
+a.remove();
 
 setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 async function restore(el){
 try{
+if(!el.files.length)return;
+
 let x=JSON.parse(await el.files[0].text());
 
 if(!x.db||
@@ -1125,6 +1333,7 @@ $('editType').append(opt);
 }
 
 $('rate').value=rate;
+
 setNow();
 render();
 
